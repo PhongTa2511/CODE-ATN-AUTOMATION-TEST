@@ -2,48 +2,52 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests',
-  /* Run tests in files in parallel */
+  /* Chạy song song các bài test để tối ưu tốc độ */
   fullyParallel: true,
-  /* Fail the build on CI if you accidentally left test.only in the source code. */
+  /* Cấm sử dụng test.only trên môi trường CI */
   forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
+  /* Tự động chạy lại (Retry) khi chạy trên CI */
   retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
+  /* Số lượng worker chạy song song */
   workers: process.env.CI ? 1 : undefined,
-  /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: [
-    ['html'], 
-    ['allure-playwright']
-  ],
-  /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
-  use: {
-    /* Base URL to use in actions like `await page.goto('/')`. */
-    // baseURL: 'http://127.0.0.1:3000',
+  /* Cấu hình hệ thống báo cáo: Playwright HTML (tự mở trình duyệt) & Allure Report */
+  reporter: [['list'], ['html', { open: 'always' }], ['allure-playwright']],
 
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
+  /* Cấu hình mặc định dùng chung */
+  use: {
+    /* Thu thập trace khi chạy lại bài test bị lỗi */
     trace: 'on-first-retry',
-    
-    /* Take screenshot ONLY when test fails */
+    /* Chỉ chụp màn hình khi bài test UI bị lỗi */
     screenshot: 'only-on-failure',
-    
-    /* Record video ONLY when test fails */
+    /* Chỉ giữ lại video khi bài test UI bị lỗi */
     video: 'retain-on-failure',
   },
 
-  /* Configure projects for major browsers */
+  /* Phân tách độc lập Project kiểm thử API và các Project kiểm thử UI đa trình duyệt */
   projects: [
+    // 1. Project chuyên biệt cho kiểm thử tự động RESTful API (Không cần khởi tạo trình duyệt)
     {
-      name: 'chromium',
+      name: 'api',
+      testDir: './tests/api',
+      use: {
+        trace: 'retain-on-failure',
+      },
+    },
+
+    // 2. Các Projects kiểm thử giao diện (UI) trên 3 trình duyệt phổ biến
+    {
+      name: 'ui-chromium',
+      testDir: './tests/ui',
       use: { ...devices['Desktop Chrome'] },
     },
-
     {
-      name: 'firefox',
+      name: 'ui-firefox',
+      testDir: './tests/ui',
       use: { ...devices['Desktop Firefox'] },
     },
-
     {
-      name: 'webkit',
+      name: 'ui-webkit',
+      testDir: './tests/ui',
       use: { ...devices['Desktop Safari'] },
     },
   ],
