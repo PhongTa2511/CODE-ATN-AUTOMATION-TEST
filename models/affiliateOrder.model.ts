@@ -1,6 +1,7 @@
 /**
- * Định nghĩa Data Models (TypeScript Types & Enums) cho API /affiliate/orders
- * Dựa trên đặc tả OpenAPI (OperationId: AffiliateOrderController_list)
+ * Định nghĩa Data Models (TypeScript Types & Enums) cho nhóm API Affiliate Orders
+ * - GET /affiliate/orders (OperationId: AffiliateOrderController_list)
+ * - GET /affiliate/orders/{id} (OperationId: AffiliateOrderController_get)
  */
 
 export type AttributionStatus = 'ATTRIBUTED' | 'EXCLUDED';
@@ -38,7 +39,7 @@ export type AffiliateOrderQueryParams = {
 };
 
 /**
- * Cấu trúc 1 đơn hàng Affiliate trong danh sách trả về
+ * Cấu trúc 1 đơn hàng Affiliate trong danh sách hoặc chi tiết trả về
  */
 export type AffiliateOrderItem = {
   id?: string;
@@ -62,11 +63,21 @@ export type AffiliateOrderPageData = {
 };
 
 /**
- * Cấu trúc Response chuẩn trả về từ Backend CPC1HNShop (GET /affiliate/orders)
+ * Cấu trúc Response chuẩn của GET /affiliate/orders
  */
 export type AffiliateOrderListResponse = {
   respCode: number;
   respText: string;
   statusCode?: string;
   data?: AffiliateOrderPageData;
+};
+
+/**
+ * Cấu trúc Response chuẩn của GET /affiliate/orders/{id}
+ */
+export type AffiliateOrderDetailResponse = {
+  respCode: number;
+  respText: string;
+  statusCode?: string;
+  data?: AffiliateOrderItem;
 };

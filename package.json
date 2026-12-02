@@ -6,7 +6,11 @@
   "scripts": {
     "test": "playwright test",
     "test:api": "playwright test --project=api",
-    "test:affiliate": "playwright test tests/api/affiliate-orders.spec.ts --project=api",
+    "test:orders": "playwright test tests/api/affiliate-orders.spec.ts --project=api",
+    "test:account": "playwright test tests/api/affiliate-account.spec.ts --project=api",
+    "test:products": "playwright test tests/api/affiliate-products.spec.ts --project=api",
+    "test:links": "playwright test tests/api/affiliate-links.spec.ts --project=api",
+    "test:reports": "playwright test tests/api/affiliate-reports.spec.ts --project=api",
     "test:ui": "playwright test --project=ui-chromium --project=ui-firefox --project=ui-webkit",
     "test:ui:chrome": "playwright test --project=ui-chromium",
     "report": "allure generate ./allure-results --clean && allure open ./allure-report",

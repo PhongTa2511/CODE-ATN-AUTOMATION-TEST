@@ -1,32 +1,22 @@
 import { APIRequestContext } from '@playwright/test';
-import { BaseApiClient, ApiResponseResult } from '../core/api/BaseApiClient';
+import { AffiliateApiClient } from '../core/api/AffiliateApiClient';
+import { ApiResponseResult } from '../core/api/BaseApiClient';
 import {
   AffiliateOrderQueryParams,
   AffiliateOrderListResponse,
+  AffiliateOrderDetailResponse,
 } from '../models/affiliateOrder.model';
-import { ENV } from '../utils/env';
 
 /**
- * Service Object quản lý API danh sách đơn hàng Affiliate (/affiliate/orders)
- * OperationId: AffiliateOrderController_list
+ * Service Object quản lý nhóm API đơn hàng Affiliate (/affiliate/orders)
+ * - GET /affiliate/orders (AffiliateOrderController_list)
+ * - GET /affiliate/orders/{id} (AffiliateOrderController_get)
  */
-export class AffiliateOrdersApi extends BaseApiClient {
+export class AffiliateOrdersApi extends AffiliateApiClient {
   private readonly endpoint = '/affiliate/orders';
 
   constructor(request: APIRequestContext) {
-    const authHeaders: Record<string, string> = {};
-    if (ENV.AFFILIATE_ACCESS_TOKEN) {
-      // Lọc bỏ tiền tố 'Bearer ' hoặc 'affi_at=' nếu người dùng dán kèm để lấy đúng chuỗi JWT gốc
-      const rawToken = ENV.AFFILIATE_ACCESS_TOKEN.trim()
-        .replace(/^Bearer\s+/i, '')
-        .replace(/^affi_at\s*=\s*/i, '');
-
-      // Hệ thống xác thực qua Cookie 'affi_at' (kèm Authorization Bearer dự phòng)
-      authHeaders['Cookie'] = `affi_at=${rawToken}`;
-      authHeaders['Authorization'] = `Bearer ${rawToken}`;
-    }
-
-    super(request, ENV.AFFILIATE_BASE_URL, authHeaders);
+    super(request);
   }
 
   /**
@@ -36,12 +26,45 @@ export class AffiliateOrdersApi extends BaseApiClient {
     params?: AffiliateOrderQueryParams,
     customHeaders?: Record<string, string>
   ): Promise<ApiResponseResult<AffiliateOrderListResponse>> {
-    const cleanParams = params
-      ? (Object.fromEntries(
-          Object.entries(params).filter(([, value]) => value !== undefined)
-        ) as Record<string, string | number | boolean>)
-      : undefined;
+    return this.get<AffiliateOrderListResponse>(
+      this.endpoint,
+      this.sanitizeParams(params),
+      customHeaders
+    );
+  }
 
-    return this.get<AffiliateOrderListResponse>(this.endpoint, cleanParams, customHeaders);
+  /**
+   * GET /affiliate/orders (Không gửi Cookie/Token) - Phục vụ kiểm thử bảo mật 401 Unauthorized
+   */
+  async getOrdersWithoutAuth(
+    params?: AffiliateOrderQueryParams
+  ): Promise<ApiResponseResult<AffiliateOrderListResponse>> {
+    return this.createUnauthClient().get<AffiliateOrderListResponse>(
+      this.endpoint,
+      this.sanitizeParams(params)
+    );
+  }
+
+  /**
+   * GET /affiliate/orders/{id} - Lấy chi tiết một đơn hàng Affiliate theo ID
+   */
+  async getOrderById(
+    id: string,
+    customHeaders?: Record<string, string>
+  ): Promise<ApiResponseResult<AffiliateOrderDetailResponse>> {
+    return this.get<AffiliateOrderDetailResponse>(
+      `${this.endpoint}/${id}`,
+      undefined,
+      customHeaders
+    );
+  }
+
+  /**
+   * GET /affiliate/orders/{id} (Không gửi Cookie/Token) - Phục vụ kiểm thử bảo mật 401 Unauthorized
+   */
+  async getOrderByIdWithoutAuth(
+    id: string
+  ): Promise<ApiResponseResult<AffiliateOrderDetailResponse>> {
+    return this.createUnauthClient().get<AffiliateOrderDetailResponse>(`${this.endpoint}/${id}`);
   }
 }
