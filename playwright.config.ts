@@ -10,8 +10,8 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   /* Số lượng worker chạy song song */
   workers: process.env.CI ? 1 : undefined,
-  /* Cấu hình hệ thống báo cáo: Playwright HTML (tự mở trình duyệt) & Allure Report */
-  reporter: [['list'], ['html', { open: 'always' }], ['allure-playwright']],
+  /* Cấu hình hệ thống báo cáo: Playwright HTML (tự mở trình duyệt ở local, tắt trên CI) & Allure Report */
+  reporter: [['list'], ['html', { open: process.env.CI ? 'never' : 'always' }], ['allure-playwright']],
 
   /* Cấu hình mặc định dùng chung */
   use: {
